@@ -17,7 +17,7 @@ class AskRequest(BaseModel):
     use_e2e_cache: bool = True
     min_context_overlap: float = 0.34  # fraction of retrieved doc_ids that must overlap for a semantic hit
     e2e_ttl_seconds: int | None = None
-    top_k: int = 3  # number of similar questions to search in semantic cache
+    top_k: int = 8  # number of similar questions to search in semantic cache
 
 class AskResponse(BaseModel):
     from_cache: bool
@@ -29,9 +29,9 @@ class AskResponse(BaseModel):
 class AppService:
     def __init__(self):
         # Required envs
-        text_file_path = os.getenv('TEXT_FILE_PATH', '').strip()
-        if not text_file_path:
-            raise RuntimeError('TEXT_FILE_PATH env var must point to a local text file to build the demo RAG retriever.')
+        data_dir = os.getenv('DATA_DIR', '').strip()
+        if not data_dir:
+            raise RuntimeError('DATA_DIR env var must point to a local directory containing text files to build the demo RAG retriever.')
 
         self.model_name = os.getenv('OPENAI_MODEL', 'gpt-4.1-nano')
         self.sim_threshold = float(os.getenv('CACHE_SIM_THRESHOLD', '0.85'))  # Lowered from 0.92
@@ -47,7 +47,7 @@ class AppService:
 
         # Build the RAG chain using user's ProductionRAGChain
         self.rag_chain = rag.ProductionRAGChain(
-            file_path=text_file_path,
+            data_dir=data_dir,
             chunk_size=int(os.getenv('CHUNK_SIZE', '800')),
             chunk_overlap=int(os.getenv('CHUNK_OVERLAP', '100')),
             embedding_model=os.getenv('EMBED_MODEL', 'text-embedding-3-small'),

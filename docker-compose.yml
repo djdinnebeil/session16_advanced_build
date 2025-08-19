@@ -15,14 +15,14 @@ services:
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4.1-nano}
-      - TEXT_FILE_PATH=/data/amatol_sojourn_article.txt
+      - DATA_DIR=/data
       - QDRANT_URL=http://qdrant:6333
       - CACHE_DB_PATH=/app/cache/e2e_cache.sqlite
       - CACHE_NAMESPACE=demo
       - CACHE_SIM_THRESHOLD=0.85
       - DEBUG_CACHE=false
-      - CHUNK_SIZE=800
-      - CHUNK_OVERLAP=100
+      - CHUNK_SIZE=500
+      - CHUNK_OVERLAP=50
       - EMBED_MODEL=text-embedding-3-small
       - LLM_CACHE_TYPE=sqlite
     depends_on:

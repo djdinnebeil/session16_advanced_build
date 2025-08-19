@@ -91,7 +91,7 @@ new_threshold = st.sidebar.slider(
 top_k = st.sidebar.slider(
     "Top-K (Search Breadth)", 
     1, 10, 
-    value=3, 
+    value=8, 
     step=1,
     help="Number of similar questions to search in cache. Higher = more thorough search, slower performance."
 )

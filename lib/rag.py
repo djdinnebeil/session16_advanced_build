@@ -2,6 +2,8 @@
 
 from typing import List, Optional
 import uuid
+import os
+import glob
 
 from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -20,7 +22,7 @@ class ProductionRAGChain:
     
     def __init__(
         self,
-        file_path: str,
+        data_dir: str,
         chunk_size: int = 1000,
         chunk_overlap: int = 100,
         embedding_model: str = "text-embedding-3-small",
@@ -31,7 +33,7 @@ class ProductionRAGChain:
         """Initialize the production RAG chain.
         
         Args:
-            file_path: Path to the text file to process
+            data_dir: Path to the directory containing text files to process
             chunk_size: Size of text chunks
             chunk_overlap: Overlap between chunks
             embedding_model: OpenAI embedding model
@@ -39,7 +41,7 @@ class ProductionRAGChain:
             cache_dir: Directory for caching
             collection_name: Name for the vector collection
         """
-        self.file_path = file_path
+        self.data_dir = data_dir
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.embedding_model = embedding_model
@@ -69,14 +71,28 @@ class ProductionRAGChain:
     
     def _setup_vectorstore(self):
         """Set up the vector store and load documents."""
-        # Load and chunk documents
-        loader = TextLoader(self.file_path)
-        documents = loader.load()
-        docs = self.text_splitter.split_documents(documents)
+        # Load and chunk documents from all text files in the directory
+        documents = []
         
-        # Add metadata
-        for i, doc in enumerate(docs):
-            doc.metadata["source"] = f"source_{i}"
+        # Find all text files in the data directory
+        text_files = glob.glob(os.path.join(self.data_dir, "*.txt"))
+        
+        for file_path in text_files:
+            try:
+                loader = TextLoader(file_path)
+                file_docs = loader.load()
+                # Add source metadata to identify which file each document came from
+                for doc in file_docs:
+                    doc.metadata["source"] = os.path.basename(file_path)
+                documents.extend(file_docs)
+            except Exception as e:
+                print(f"Warning: Could not load {file_path}: {e}")
+                continue
+        
+        if not documents:
+            raise ValueError(f"No text files could be loaded from {self.data_dir}")
+        
+        docs = self.text_splitter.split_documents(documents)
         
         # Set up in-memory Qdrant
         client = QdrantClient(":memory:")

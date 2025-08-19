@@ -114,7 +114,7 @@ class SemanticCache:
                 print(f"Embedding failed: {e}")
             raise
 
-    def lookup(self, question: str, top_k: int = 3) -> Optional[Dict[str, Any]]:
+    def lookup(self, question: str, top_k: int = 8) -> Optional[Dict[str, Any]]:
         try:
             vec = self._embed(question)
             res = self.client.search(
